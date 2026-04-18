@@ -1,39 +1,44 @@
 /**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
+ * Grepo - GitHub Repository Browser
+ * A React Native app for browsing, searching, and viewing GitHub repositories
  * @format
  */
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
+import React, { useEffect } from 'react';
+import { StatusBar, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Provider } from 'react-redux';
+import { store } from './src/store/store';
+import { RootNavigator } from './src/navigation/RootNavigator';
+import { useHydration } from './src/hooks/useHydration';
 
+/**
+ * Main App Component
+ */
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
   return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
+    <Provider store={store}>
+      <SafeAreaProvider>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+        <AppContent />
+      </SafeAreaProvider>
+    </Provider>
   );
 }
 
+/**
+ * App Content Component
+ * Handles state hydration and renders navigation
+ */
 function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+  const { isHydrated } = useHydration();
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+  // Render navigation only after hydration is complete
+  if (!isHydrated) {
+    return null;
+  }
+
+  return <RootNavigator />;
 }
 
 const styles = StyleSheet.create({
